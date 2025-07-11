@@ -4,7 +4,9 @@ from PIL import Image
 import sys
 import os.path
 
-EXT = ["JPG", "JPEG", "PNG", "WEBP"]
+EXT = ["JPG", "JPEG", "PNG", "WEBP", "JPE"]
+KEYMAP = {format: format for format in EXT}
+KEYMAP["JPG"] = KEYMAP["JPE"] = "JPEG"
 
 """
 FUNCTIONS
@@ -41,7 +43,7 @@ ext_convert = ""
 while ext_convert not in EXT:
     ext_convert = input("To what format would you like to convert the image to?\n").upper()
 
-
+new_type = KEYMAP[ext_convert]
 
 img = Image.open(file_name).convert("RGB")
 
@@ -49,7 +51,9 @@ img_name_short = file_name.split(".")[0]
 
 new_name = img_name_short + "." + ext_convert
 
-img.save(new_name, ext_convert)
+print(new_name, KEYMAP[ext_convert])
+
+img.save(new_name, new_type)
 
 
 
