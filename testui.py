@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 import sys
+from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (QApplication, QMainWindow, QHBoxLayout, QFrame, 
-                               QWidget, QVBoxLayout, QGridLayout, QPushButton)
+                               QWidget, QVBoxLayout, QGridLayout, QPushButton,
+                               QSlider, QLineEdit)
 
 class MainWindow(QMainWindow):
     def __init__(self):
@@ -35,9 +37,14 @@ class MainWindow(QMainWindow):
         right_frame.setStyleSheet("background-color: #FFFF00;")
 
 
+        # right side
+        # add upload icon later
+        select_layout = QHBoxLayout()
+        select_button = QPushButton("Browse")
+        select_layout.addWidget(select_button)
+        right_frame.setLayout(select_layout)
         
 
-        
         # create left side bar elements
         sidebar_layout = QVBoxLayout()
 
@@ -70,6 +77,24 @@ class MainWindow(QMainWindow):
         outputs_grid.addWidget(x_button, 1, 1)
 
         formats_frame.setLayout(outputs_grid)
+
+
+        # Resize section
+        size_layout = QHBoxLayout()
+        px1 = QLineEdit()
+        px2 = QLineEdit()
+        size_layout.addWidget(px1)
+        size_layout.addWidget(px2)
+        resize_frame.setLayout(size_layout)
+
+        # Quality Section
+        quality_frame_layout = QHBoxLayout()
+        slider = QSlider(Qt.Horizontal)
+        quality_frame_layout.addWidget(slider)
+        quality_frame.setLayout(quality_frame_layout)
+
+
+
 
         
 
