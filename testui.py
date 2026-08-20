@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 import sys
-from PySide6.QtWidgets import QApplication, QMainWindow, QHBoxLayout, QFrame, QWidget
+from PySide6.QtWidgets import (QApplication, QMainWindow, QHBoxLayout, QFrame, 
+                               QWidget, QVBoxLayout, QGridLayout, QPushButton)
 
 class MainWindow(QMainWindow):
     def __init__(self):
@@ -9,23 +10,68 @@ class MainWindow(QMainWindow):
 
         self.setWindowTitle("ImageConverter")
 
+        self.setGeometry(0, 0, 0, 0)
+        self.resize(800, 500)
+
         # create two separate panels
-        left = QFrame()
-        right = QFrame()
+        left_frame = QFrame()
+        right_frame = QFrame()
 
-        layout = QHBoxLayout()
+        main_layout = QHBoxLayout()
 
-        layout.addWidget(left)
-        layout.addWidget(right)
+        main_layout.addWidget(left_frame)
+        main_layout.addWidget(right_frame)
 
-        # attach layout to widget
+        # attach main layout to widget
         central = QWidget()
-        central.setLayout(layout)
+        central.setLayout(main_layout)
         self.setCentralWidget(central)
 
+        # make left_frame fixed
+        left_frame.setFixedWidth(300)
+
         # visualize the two panels
-        left.setStyleSheet("background-color: #FFFFFF;")
-        right.setStyleSheet("background-color: #FFFF00;")
+        left_frame.setStyleSheet("background-color: #FFFFFF;")
+        right_frame.setStyleSheet("background-color: #FFFF00;")
+
+
+        
+
+        
+        # create left side bar elements
+        sidebar_layout = QVBoxLayout()
+
+        formats_frame = QFrame()
+        resize_frame = QFrame()
+        quality_frame = QFrame()
+
+        sidebar_layout.addWidget(formats_frame)
+        sidebar_layout.addWidget(resize_frame)
+        sidebar_layout.addWidget(quality_frame)
+
+        formats_frame.setStyleSheet("background-color: #FF0000;")
+        resize_frame.setStyleSheet("background-color: #00FF00;")
+        quality_frame.setStyleSheet("background-color: #0000FF;")
+
+        left_frame.setLayout(sidebar_layout)
+
+
+        # Outputs Selection
+        outputs_grid = QGridLayout()
+
+        jpeg_button = QPushButton("jpeg")
+        webp_button = QPushButton("webp")
+        png_button = QPushButton("png")
+        x_button = QPushButton("else")
+
+        outputs_grid.addWidget(jpeg_button, 0, 0)
+        outputs_grid.addWidget(webp_button, 1, 0)
+        outputs_grid.addWidget(png_button, 0, 1)
+        outputs_grid.addWidget(x_button, 1, 1)
+
+        formats_frame.setLayout(outputs_grid)
+
+        
 
 
 
