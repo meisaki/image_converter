@@ -2,6 +2,7 @@
 import sys
 from PIL import Image
 from PySide6.QtCore import Qt
+from PySide6.QtGui import QIntValidator
 from PySide6.QtWidgets import (QApplication, QMainWindow, QHBoxLayout, QFrame, 
                                QWidget, QVBoxLayout, QGridLayout, QPushButton,
                                QSlider, QLineEdit, QLabel, QButtonGroup, 
@@ -55,22 +56,18 @@ class MainWindow(QMainWindow):
 
         # create left side bar elements
         sidebar_layout = QVBoxLayout()
-
         formats_frame = QFrame()
         resize_frame = QFrame()
         quality_frame = QFrame()
+        self.convert_button = QPushButton("Convert")
 
-        convert_button = QPushButton("Convert")
-        convert_button.clicked.connect(self.conversion_begin)
+        self.convert_button.clicked.connect(self.conversion_begin)
+        self.convert_button.setEnabled(False)
 
         sidebar_layout.addWidget(formats_frame)
         sidebar_layout.addWidget(resize_frame)
         sidebar_layout.addWidget(quality_frame)
-        sidebar_layout.addWidget(convert_button)
-
-        # formats_frame.setStyleSheet("background-color: #FF0000;")
-        # resize_frame.setStyleSheet("background-color: #00FF00;")
-        # quality_frame.setStyleSheet("background-color: #0000FF;")
+        sidebar_layout.addWidget(self.convert_button)
 
         left_frame.setLayout(sidebar_layout)
 
@@ -116,13 +113,7 @@ class MainWindow(QMainWindow):
         # RESIZE SECTION    
         #######
 
-        # TODO: connect the resized pixel boxes so that;
-            # when toggle is on, it will resize both x/y simulatneously
-            # when toggle is off both x/y can be changed independently
-
-
-        # once image has been selected:
-            # automatically take its size into each boxes
+        # TODO: add validator so non-numerical inputs are accepted.
 
         resize_header = QLabel("Resize")
         resize_layout = QVBoxLayout()
@@ -131,8 +122,14 @@ class MainWindow(QMainWindow):
         self.px_x = QLineEdit()
         self.px_y = QLineEdit()
 
+        self.px_x.setValidator(QIntValidator())
+        self.px_y.setValidator(QIntValidator())
+
         self.px_x.textChanged.connect(self.x_changed)
         self.px_y.textChanged.connect(self.y_changed)
+
+        self.px_x.setEnabled(False)
+        self.px_y.setEnabled(False)
 
         self.connect_button = QPushButton("x")
         self.connect_button.setCheckable(True)
@@ -191,6 +188,7 @@ class MainWindow(QMainWindow):
 
     def format_was_toggled(self, button):
         self.target_ext = button.text()
+        self.update_convert()
 
     def browse_was_clicked(self):
         filepath, _ = QFileDialog.getOpenFileName(
@@ -203,13 +201,18 @@ class MainWindow(QMainWindow):
 
             img = Image.open(filepath)
             self.og_x, self.og_y = img.size
+
+            self.px_x.setEnabled(True)
+            self.px_y.setEnabled(True)
+
             self.px_x.setText(str(self.og_x))
             self.px_y.setText(str(self.og_y))
+
             # print(self.selected_file)
+            self.update_convert()
 
     def conversion_begin(self):
-        if ((self.selected_file == None) or (self.target_ext == None) ):
-            return
+
         
 
         print(self.selected_file, self.target_ext)
@@ -219,11 +222,22 @@ class MainWindow(QMainWindow):
         # print(value)
 
     def x_changed(self, text):
-        if (self.og_x == 0) or self.connect_button.isChecked() == False:
+        if self.connect_button.isChecked() == False:
             return
         if text == "": 
+            
+            self.px_x.blockSignals(True)
+            self.px_x.setText("0")
+            self.px_x.blockSignals(False)
+            self.px_y.blockSignals(True)
+            self.px_y.setText("0")
+            self.px_y.blockSignals(False)
+
+
             return
-        new_y = round(int(text) * (self.og_x / self.og_y) )
+        
+
+        new_y = round(int(text) * (self.og_y / self.og_x) )
 
         # temporarily block signal to stop endless changes
         self.px_y.blockSignals(True)
@@ -232,26 +246,45 @@ class MainWindow(QMainWindow):
 
 
     def y_changed(self, text):
-        if (self.og_x == 0) or self.connect_button.isChecked() == False:
+        if self.connect_button.isChecked() == False:
             return
         if text == "": 
+            
+            self.px_y.blockSignals(True)
+            self.px_y.setText("0")
+            self.px_y.blockSignals(False)
+            self.px_x.blockSignals(True)
+            self.px_x.setText("0")
+            self.px_x.blockSignals(False)
+
             return
-        new_x = round(int(text) * (self.og_x / self.og_y) )
         
+        new_x = round(int(text) * (self.og_x / self.og_y) )
+
         # temporarily block signal to stop endless changes
         self.px_x.blockSignals(True)
         self.px_x.setText(str(new_x))
         self.px_x.blockSignals(False)
         
-
+    def update_convert(self):
+        ready = (self.selected_file is not None) and (self.target_ext is not None)
+        self.convert_button.setEnabled(ready)
 
 
 
 
 def main():
+
+
     app = QApplication(sys.argv)
     window = MainWindow()
     window.show()
+
+    with open("style.qss", "r") as f:
+        _style = f.read()
+        app.setStyleSheet(_style)
+
+
     app.exec()
 
 if __name__=="__main__":
