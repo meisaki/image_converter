@@ -6,7 +6,7 @@ from PySide6.QtWidgets import (QApplication, QMainWindow, QHBoxLayout, QFrame,
                                QSlider, QLineEdit, QLabel, QButtonGroup, 
                                QFileDialog
                                )
-
+# TODO: GUI make it pretty according to mockup
 class MainWindow(QMainWindow):
     def __init__(self):
         # parent class init
@@ -33,6 +33,7 @@ class MainWindow(QMainWindow):
         self.setCentralWidget(central)
         # make left_frame fixed
         left_frame.setFixedWidth(300)
+        
         # visualize the two panels
         left_frame.setStyleSheet("background-color: #AAAAAA;")
         right_frame.setStyleSheet("background-color: #AAAAAA;")
@@ -110,20 +111,24 @@ class MainWindow(QMainWindow):
         #######
         # RESIZE SECTION    
         #######
+
+        # TODO: connect the resized pixel boxes so that;
+            # when toggle is on, it will resize both x/y simulatneously
+            # when toggle is off both x/y can be changed independently
         resize_header = QLabel("Resize")
         resize_layout = QVBoxLayout()
 
         size_layout = QHBoxLayout()
-        self.px1 = QLineEdit()
-        self.px2 = QLineEdit()
+        self.px_x = QLineEdit()
+        self.px_y = QLineEdit()
         connect_button = QPushButton("x")
         connect_button.setCheckable(True)
         connect_button.setChecked(True)
         connect_button.clicked.connect(self.size_was_toggled)
 
-        size_layout.addWidget(self.px1)
+        size_layout.addWidget(self.px_x)
         size_layout.addWidget(connect_button)
-        size_layout.addWidget(self.px2)
+        size_layout.addWidget(self.px_y)
         
 
         resize_layout.addWidget(resize_header)
@@ -135,17 +140,35 @@ class MainWindow(QMainWindow):
         #######
         # QUALITY SECTION    
         #######
+
+        # TODO: connect the bar to actual functinlaity:
+            # start at default val - done
+            # a label shows its current val - 
+            # should represent compression of the conversion 
         quality_header = QLabel("Quality")
         quality_layout = QVBoxLayout()
 
         quality_frame_layout = QHBoxLayout()
         self.quality_slider = QSlider(Qt.Horizontal)
-        quality_frame_layout.addWidget(self.quality_slider)
 
+        self.quality_slider.setMinimum(0)
+        self.quality_slider.setMaximum(100)
+        self.quality_slider.setValue(85)
+
+        self.quality_val = QLabel(str(self.quality_slider.value()))
+
+        self.quality_slider.valueChanged.connect(self.value_changed)
+
+        quality_frame_layout.addWidget(self.quality_slider)
+        quality_frame_layout.addWidget(self.quality_val)
+
+        
         quality_layout.addWidget(quality_header)
         quality_layout.addLayout(quality_frame_layout)
 
         quality_frame.setLayout(quality_layout)
+
+
 
     def size_was_toggled(self, checked):
         print(checked)
@@ -168,7 +191,9 @@ class MainWindow(QMainWindow):
             return
         print(self.selected_file, self.target_ext)
 
-
+    def value_changed(self, value):
+        self.quality_val.setText(str(value))
+        # print(value)
 
 
         
