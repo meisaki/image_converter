@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 import sys
+from PIL import Image
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (QApplication, QMainWindow, QHBoxLayout, QFrame, 
                                QWidget, QVBoxLayout, QGridLayout, QPushButton,
@@ -14,6 +15,9 @@ class MainWindow(QMainWindow):
 
         self.selected_file = None
         self.target_ext = None
+        self.og_x = 0
+        self.og_y = 0
+
         self.setWindowTitle("ImageConverter")
 
         self.setGeometry(0, 0, 0, 0)
@@ -115,19 +119,33 @@ class MainWindow(QMainWindow):
         # TODO: connect the resized pixel boxes so that;
             # when toggle is on, it will resize both x/y simulatneously
             # when toggle is off both x/y can be changed independently
+
+
+        # once image has been selected:
+            # automatically take its size into each boxes
+
         resize_header = QLabel("Resize")
         resize_layout = QVBoxLayout()
 
         size_layout = QHBoxLayout()
         self.px_x = QLineEdit()
         self.px_y = QLineEdit()
-        connect_button = QPushButton("x")
-        connect_button.setCheckable(True)
-        connect_button.setChecked(True)
-        connect_button.clicked.connect(self.size_was_toggled)
 
+        self.px_x.textChanged.connect(self.x_changed)
+        self.px_y.textChanged.connect(self.y_changed)
+
+        self.connect_button = QPushButton("x")
+        self.connect_button.setCheckable(True)
+        self.connect_button.setChecked(True)
+        self.connect_button.clicked.connect(self.size_was_toggled)
+
+        width_label = QLabel("Width:")
+        height_label = QLabel("Height:")
+
+        size_layout.addWidget(width_label)
         size_layout.addWidget(self.px_x)
-        size_layout.addWidget(connect_button)
+        size_layout.addWidget(self.connect_button)
+        size_layout.addWidget(height_label)
         size_layout.addWidget(self.px_y)
         
 
@@ -142,9 +160,7 @@ class MainWindow(QMainWindow):
         #######
 
         # TODO: connect the bar to actual functinlaity:
-            # start at default val - done
-            # a label shows its current val - 
-            # should represent compression of the conversion 
+
         quality_header = QLabel("Quality")
         quality_layout = QVBoxLayout()
 
@@ -184,18 +200,48 @@ class MainWindow(QMainWindow):
 
         if filepath:
             self.selected_file = filepath
+
+            img = Image.open(filepath)
+            self.og_x, self.og_y = img.size
+            self.px_x.setText(str(self.og_x))
+            self.px_y.setText(str(self.og_y))
             # print(self.selected_file)
 
     def conversion_begin(self):
         if ((self.selected_file == None) or (self.target_ext == None) ):
             return
+        
+
         print(self.selected_file, self.target_ext)
 
     def value_changed(self, value):
         self.quality_val.setText(str(value))
         # print(value)
 
+    def x_changed(self, text):
+        if (self.og_x == 0) or self.connect_button.isChecked() == False:
+            return
+        if text == "": 
+            return
+        new_y = round(int(text) * (self.og_x / self.og_y) )
 
+        # temporarily block signal to stop endless changes
+        self.px_y.blockSignals(True)
+        self.px_y.setText(str(new_y))
+        self.px_y.blockSignals(False)
+
+
+    def y_changed(self, text):
+        if (self.og_x == 0) or self.connect_button.isChecked() == False:
+            return
+        if text == "": 
+            return
+        new_x = round(int(text) * (self.og_x / self.og_y) )
+        
+        # temporarily block signal to stop endless changes
+        self.px_x.blockSignals(True)
+        self.px_x.setText(str(new_x))
+        self.px_x.blockSignals(False)
         
 
 
