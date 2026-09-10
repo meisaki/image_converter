@@ -9,6 +9,28 @@ from PySide6.QtWidgets import (QApplication, QMainWindow, QHBoxLayout, QFrame,
                                QFileDialog
                                )
 # TODO: GUI make it pretty according to mockup
+
+class LockButton(QPushButton):
+    def __init__(self, txt):
+        super().__init__(txt)
+
+class LeftSideFrame(QFrame):
+    def __init__(self):
+        super().__init__()
+
+class SideFrame(QFrame):
+    def __init__(self):
+        super().__init__()
+
+
+class TitleLabel(QLabel):
+    def __init__(self, txt):
+        super().__init__(txt)
+
+class FormatButton(QPushButton):
+    def __init__(self, txt):
+        super().__init__(txt)
+
 class MainWindow(QMainWindow):
     def __init__(self):
         # parent class init
@@ -25,10 +47,11 @@ class MainWindow(QMainWindow):
         self.resize(800, 500)
 
         # create two separate panels
-        left_frame = QFrame()
-        right_frame = QFrame()
+        left_frame = SideFrame()
+        right_frame = SideFrame()
 
         main_layout = QHBoxLayout()
+        main_layout.setSpacing(0)
         main_layout.addWidget(left_frame)
         main_layout.addWidget(right_frame)
 
@@ -38,11 +61,6 @@ class MainWindow(QMainWindow):
         self.setCentralWidget(central)
         # make left_frame fixed
         left_frame.setFixedWidth(300)
-        
-        # visualize the two panels
-        left_frame.setStyleSheet("background-color: #AAAAAA;")
-        right_frame.setStyleSheet("background-color: #AAAAAA;")
-
 
         # right side
         # add upload icon later
@@ -56,14 +74,15 @@ class MainWindow(QMainWindow):
 
         # create left side bar elements
         sidebar_layout = QVBoxLayout()
-        formats_frame = QFrame()
-        resize_frame = QFrame()
-        quality_frame = QFrame()
+        formats_frame = LeftSideFrame()
+        resize_frame = LeftSideFrame()
+        quality_frame = LeftSideFrame()
         self.convert_button = QPushButton("Convert")
 
         self.convert_button.clicked.connect(self.conversion_begin)
         self.convert_button.setEnabled(False)
 
+        sidebar_layout.setSpacing(0)
         sidebar_layout.addWidget(formats_frame)
         sidebar_layout.addWidget(resize_frame)
         sidebar_layout.addWidget(quality_frame)
@@ -75,17 +94,17 @@ class MainWindow(QMainWindow):
         #######
         # OUTPUTS SECTION    
         #######
-        formats_header = QLabel("Output Format")
+        formats_header = TitleLabel("OUTPUT FORMAT")
         formats_layout = QVBoxLayout()
 
         self.outputs_group = QButtonGroup()
 
         outputs_grid = QGridLayout()
-
-        jpeg_button = QPushButton("jpeg")
-        webp_button = QPushButton("webp")
-        png_button = QPushButton("png")
-        x_button = QPushButton("else")
+        outputs_grid.setSpacing(0)
+        jpeg_button = FormatButton("JPEG")
+        webp_button = FormatButton("WEBP")
+        png_button = FormatButton("PNG")
+        x_button = FormatButton("ELSE")
 
         outputs_grid.addWidget(jpeg_button, 0, 0)
         outputs_grid.addWidget(webp_button, 1, 0)
@@ -115,7 +134,7 @@ class MainWindow(QMainWindow):
 
         # TODO: add validator so non-numerical inputs are accepted.
 
-        resize_header = QLabel("Resize")
+        resize_header = TitleLabel("RESIZE")
         resize_layout = QVBoxLayout()
 
         size_layout = QHBoxLayout()
@@ -131,17 +150,17 @@ class MainWindow(QMainWindow):
         self.px_x.setEnabled(False)
         self.px_y.setEnabled(False)
 
-        self.connect_button = QPushButton("x")
-        self.connect_button.setCheckable(True)
-        self.connect_button.setChecked(True)
-        self.connect_button.clicked.connect(self.size_was_toggled)
+        self.lock_button = LockButton("🔒")
+        self.lock_button.setCheckable(True)
+        self.lock_button.setChecked(True)
+        self.lock_button.clicked.connect(self.lock_was_toggled)
 
         width_label = QLabel("Width:")
         height_label = QLabel("Height:")
 
         size_layout.addWidget(width_label)
         size_layout.addWidget(self.px_x)
-        size_layout.addWidget(self.connect_button)
+        size_layout.addWidget(self.lock_button)
         size_layout.addWidget(height_label)
         size_layout.addWidget(self.px_y)
         
@@ -158,7 +177,7 @@ class MainWindow(QMainWindow):
 
         # TODO: connect the bar to actual functinlaity:
 
-        quality_header = QLabel("Quality")
+        quality_header = TitleLabel("QUALITY")
         quality_layout = QVBoxLayout()
 
         quality_frame_layout = QHBoxLayout()
@@ -183,7 +202,8 @@ class MainWindow(QMainWindow):
 
 
 
-    def size_was_toggled(self, checked):
+    def lock_was_toggled(self, checked):
+        self.lock_button.setText("🔒" if checked else "🔓")
         print(checked)
 
     def format_was_toggled(self, button):
@@ -222,7 +242,7 @@ class MainWindow(QMainWindow):
         # print(value)
 
     def x_changed(self, text):
-        if self.connect_button.isChecked() == False:
+        if self.lock_button.isChecked() == False:
             return
         if text == "": 
             
@@ -246,7 +266,7 @@ class MainWindow(QMainWindow):
 
 
     def y_changed(self, text):
-        if self.connect_button.isChecked() == False:
+        if self.lock_button.isChecked() == False:
             return
         if text == "": 
             
