@@ -208,8 +208,22 @@ class LeftFrame(QFrame):
         print(self.selected_file, self.target_ext)
 
 class RightFrame(QWidget):
+    file_selected = Signal(str)
+
     def __init__(self):
         super().__init__()
+        select_layout = QVBoxLayout(self)
+        self.select_button = QPushButton("Browse")
+        self.select_button.clicked.connect(self.browse_was_clicked)
+        select_layout.addWidget(self.select_button)
+    
+    def browse_was_clicked(self):
+        filepath, _ = QFileDialog.getOpenFileName(
+            self, "Select Image", "", 
+            "Images (*.png *.jpg *.jpeg *.webp *.jpe)"
+        )
+        if filepath:
+            self.file_selected.emit(filepath)
 
 class MainWindow(QMainWindow):
     def __init__(self):
@@ -224,40 +238,28 @@ class MainWindow(QMainWindow):
         # create two separate panels
         self.left_frame = LeftFrame()
         self.left_frame.setFixedWidth(300)
-        right_frame = RightFrame()
+        self.right_frame = RightFrame()
 
         main_layout = QHBoxLayout()
         main_layout.setSpacing(0)
         main_layout.addWidget(self.left_frame)
-        main_layout.addWidget(right_frame)
+        main_layout.addWidget(self.right_frame)
 
         # attach main layout to widget
         central = QWidget()
         central.setLayout(main_layout)
         self.setCentralWidget(central)
 
-        # add upload icon later
-        select_layout = QHBoxLayout()
-        select_button = QPushButton("Browse")
-        select_button.clicked.connect(self.browse_was_clicked)
-
-        select_layout.addWidget(select_button)
-        right_frame.setLayout(select_layout)
         
         self.left_frame.formats_frame.format_selected.connect(self.format_was_toggled)
         self.left_frame.convert_clicked.connect(self.conversion_begin)
+        self.right_frame.file_selected.connect(self.on_file_selected)
 
     def format_was_toggled(self, ext):
         self.target_ext = ext
         self.update_convert()
 
-    def browse_was_clicked(self):
-        filepath, _ = QFileDialog.getOpenFileName(
-            self, "Select Image", "", 
-            "Images (*.png *.jpg *.jpeg *.webp *.jpe)"
-        )
-
-        if filepath:
+    def on_file_selected(self, filepath):
             self.selected_file = filepath
 
             img = Image.open(filepath)
