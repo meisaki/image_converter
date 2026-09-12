@@ -2,6 +2,10 @@ QWidget {
     background-color: #2b2b2b;
 }
 
+QLabel{
+    color: #646478;
+}
+
 LeftSideFrame{
     background-color: #0f0f1a;
     border: 1px solid #646464;
@@ -9,10 +13,6 @@ LeftSideFrame{
 
 SideFrame{
     background-color: #08080b;
-}
-
-QLabel{
-    color: #646478;
 }
 
 TitleLabel{

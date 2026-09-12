@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 import sys
 from PIL import Image
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt, Signal
 from PySide6.QtGui import QIntValidator
 from PySide6.QtWidgets import (QApplication, QMainWindow, QHBoxLayout, QFrame, 
                                QWidget, QVBoxLayout, QGridLayout, QPushButton,
@@ -9,6 +9,35 @@ from PySide6.QtWidgets import (QApplication, QMainWindow, QHBoxLayout, QFrame,
                                QFileDialog
                                )
 # TODO: GUI make it pretty according to mockup
+
+class OutputFrame(QFrame):
+    format_selected = Signal(str)
+
+    def __init__(self):
+        super().__init__()
+
+        formats_layout = QVBoxLayout(self)
+        self.outputs_group = QButtonGroup()
+
+        outputs_grid = QGridLayout()
+        outputs_grid.setSpacing(0)
+
+        buttons = { "JPEG": (0, 0), "WEBP": (1, 0), 
+                   "PNG": (0, 1), "ELSE": (1, 1),}
+
+        formats_layout.addWidget(TitleLabel("OUTPUT FORMAT"))
+        formats_layout.addLayout(outputs_grid)
+
+        for label, (row, col) in buttons.items():
+            button = FormatButton(label)
+            outputs_grid.addWidget(button, row, col)
+            self.outputs_group.addButton(button)
+
+        self.outputs_group.buttonClicked.connect(self.format_was_toggled)
+    
+    def format_was_toggled(self, button):
+        self.format_selected.emit(button.text())
+
 
 class LockButton(QPushButton):
     def __init__(self, txt):
@@ -30,6 +59,7 @@ class TitleLabel(QLabel):
 class FormatButton(QPushButton):
     def __init__(self, txt):
         super().__init__(txt)
+        self.setCheckable(True)
 
 class MainWindow(QMainWindow):
     def __init__(self):
@@ -43,8 +73,7 @@ class MainWindow(QMainWindow):
 
         self.setWindowTitle("ImageConverter")
 
-        self.setGeometry(0, 0, 0, 0)
-        self.resize(800, 500)
+        self.setGeometry(700, 0, 700, 500)
 
         # create two separate panels
         left_frame = SideFrame()
@@ -74,7 +103,7 @@ class MainWindow(QMainWindow):
 
         # create left side bar elements
         sidebar_layout = QVBoxLayout()
-        formats_frame = LeftSideFrame()
+        self.formats_frame = OutputFrame()
         resize_frame = LeftSideFrame()
         quality_frame = LeftSideFrame()
         self.convert_button = QPushButton("Convert")
@@ -83,7 +112,7 @@ class MainWindow(QMainWindow):
         self.convert_button.setEnabled(False)
 
         sidebar_layout.setSpacing(0)
-        sidebar_layout.addWidget(formats_frame)
+        sidebar_layout.addWidget(self.formats_frame)
         sidebar_layout.addWidget(resize_frame)
         sidebar_layout.addWidget(quality_frame)
         sidebar_layout.addWidget(self.convert_button)
@@ -94,38 +123,8 @@ class MainWindow(QMainWindow):
         #######
         # OUTPUTS SECTION    
         #######
-        formats_header = TitleLabel("OUTPUT FORMAT")
-        formats_layout = QVBoxLayout()
 
-        self.outputs_group = QButtonGroup()
-
-        outputs_grid = QGridLayout()
-        outputs_grid.setSpacing(0)
-        jpeg_button = FormatButton("JPEG")
-        webp_button = FormatButton("WEBP")
-        png_button = FormatButton("PNG")
-        x_button = FormatButton("ELSE")
-
-        outputs_grid.addWidget(jpeg_button, 0, 0)
-        outputs_grid.addWidget(webp_button, 1, 0)
-        outputs_grid.addWidget(png_button, 0, 1)
-        outputs_grid.addWidget(x_button, 1, 1)
-
-        formats_layout.addWidget(formats_header)
-        formats_layout.addLayout(outputs_grid)
-
-        formats_frame.setLayout(formats_layout)
-
-        # logic
-        self.outputs_group.addButton(jpeg_button)
-        self.outputs_group.addButton(webp_button)
-        self.outputs_group.addButton(png_button)
-        self.outputs_group.addButton(x_button)
-
-        for button in [jpeg_button, webp_button, png_button, x_button]:
-            button.setCheckable(True)
-
-        self.outputs_group.buttonClicked.connect(self.format_was_toggled)
+        self.formats_frame.format_selected.connect(self.format_was_toggled)
 
 
         #######
@@ -206,8 +205,8 @@ class MainWindow(QMainWindow):
         self.lock_button.setText("🔒" if checked else "🔓")
         print(checked)
 
-    def format_was_toggled(self, button):
-        self.target_ext = button.text()
+    def format_was_toggled(self, ext):
+        self.target_ext = ext
         self.update_convert()
 
     def browse_was_clicked(self):
