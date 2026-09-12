@@ -10,6 +10,10 @@ from PySide6.QtWidgets import (QApplication, QMainWindow, QHBoxLayout, QFrame,
                                )
 # TODO: GUI make it pretty according to mockup
 
+class LockButton(QPushButton):
+    def __init__(self, txt):
+        super().__init__(txt)
+
 class OutputFrame(QFrame):
     format_selected = Signal(str)
 
@@ -38,10 +42,105 @@ class OutputFrame(QFrame):
     def format_was_toggled(self, button):
         self.format_selected.emit(button.text())
 
+class ResizeFrame(QFrame):
+    new_size = Signal(int, int)
 
-class LockButton(QPushButton):
-    def __init__(self, txt):
-        super().__init__(txt)
+    def __init__(self):
+        super().__init__()
+        self.og_x = 0
+        self.og_y = 0
+
+        self.px_x = QLineEdit()
+        self.px_y = QLineEdit()
+        self.px_x.setValidator(QIntValidator())
+        self.px_y.setValidator(QIntValidator())
+        self.px_x.textChanged.connect(self.x_changed)
+        self.px_y.textChanged.connect(self.y_changed)
+
+        # set it uneditable until image is chosen
+        self.px_x.setEnabled(False)
+        self.px_y.setEnabled(False)
+
+        self.lock_button = LockButton("🔒")
+        self.lock_button.setCheckable(True)
+        self.lock_button.setChecked(True)
+        self.lock_button.clicked.connect(self.lock_was_toggled)
+
+        size_layout = QHBoxLayout()
+        size_layout.addWidget(QLabel("Width:"))
+        size_layout.addWidget(self.px_x)
+        size_layout.addWidget(self.lock_button)
+        size_layout.addWidget(QLabel("Height:"))
+        size_layout.addWidget(self.px_y)
+        
+        resize_layout = QVBoxLayout()
+        resize_layout.addWidget(TitleLabel("RESIZE"))
+        resize_layout.addLayout(size_layout)
+
+        self.setLayout(resize_layout)
+
+    def set_og(self, og_x, og_y):
+        # called when image is loaded.
+        self.og_x = og_x
+        self.og_y = og_y
+        self.px_x.setEnabled(True)
+        self.px_y.setEnabled(True)
+        self.px_x.blockSignals(True)
+        self.px_y.blockSignals(True)
+        self.px_x.setText(str(self.og_x))
+        self.px_y.setText(str(self.og_y))
+        self.px_x.blockSignals(False)
+        self.px_y.blockSignals(False)
+
+    def x_changed(self, text):
+        if self.lock_button.isChecked() == False:
+            return
+        if text == "": 
+            
+            self.px_x.blockSignals(True)
+            self.px_x.setText("0")
+            self.px_x.blockSignals(False)
+            self.px_y.blockSignals(True)
+            self.px_y.setText("0")
+            self.px_y.blockSignals(False)
+
+        else:
+            new_y = round(int(text) * (self.og_y / self.og_x) )
+
+            # temporarily block signal to stop endless changes
+            self.px_y.blockSignals(True)
+            self.px_y.setText(str(new_y))
+            self.px_y.blockSignals(False)
+
+        # self.new_size.emit(int(self.px_x.text()), int(self.px_y.text()))
+    
+    def y_changed(self, text):
+        if self.lock_button.isChecked() == False:
+            return
+        if text == "": 
+            
+            self.px_x.blockSignals(True)
+            self.px_x.setText("0")
+            self.px_x.blockSignals(False)
+            self.px_y.blockSignals(True)
+            self.px_y.setText("0")
+            self.px_y.blockSignals(False)
+
+        else:
+            new_x = round(int(text) * (self.og_x / self.og_y) )
+
+            # temporarily block signal to stop endless changes
+            self.px_x.blockSignals(True)
+            self.px_x.setText(str(new_x))
+            self.px_x.blockSignals(False)
+
+        # self.new_size.emit(int(self.px_x.text()), int(self.px_y.text()))
+
+    def lock_was_toggled(self, checked):
+        self.lock_button.setText("🔒" if checked else "🔓")
+        # print(checked)
+
+
 
 class LeftSideFrame(QFrame):
     def __init__(self):
@@ -68,8 +167,7 @@ class MainWindow(QMainWindow):
 
         self.selected_file = None
         self.target_ext = None
-        self.og_x = 0
-        self.og_y = 0
+        
 
         self.setWindowTitle("ImageConverter")
 
@@ -104,7 +202,7 @@ class MainWindow(QMainWindow):
         # create left side bar elements
         sidebar_layout = QVBoxLayout()
         self.formats_frame = OutputFrame()
-        resize_frame = LeftSideFrame()
+        self.resize_frame = ResizeFrame()
         quality_frame = LeftSideFrame()
         self.convert_button = QPushButton("Convert")
 
@@ -113,7 +211,7 @@ class MainWindow(QMainWindow):
 
         sidebar_layout.setSpacing(0)
         sidebar_layout.addWidget(self.formats_frame)
-        sidebar_layout.addWidget(resize_frame)
+        sidebar_layout.addWidget(self.resize_frame)
         sidebar_layout.addWidget(quality_frame)
         sidebar_layout.addWidget(self.convert_button)
 
@@ -130,44 +228,6 @@ class MainWindow(QMainWindow):
         #######
         # RESIZE SECTION    
         #######
-
-        # TODO: add validator so non-numerical inputs are accepted.
-
-        resize_header = TitleLabel("RESIZE")
-        resize_layout = QVBoxLayout()
-
-        size_layout = QHBoxLayout()
-        self.px_x = QLineEdit()
-        self.px_y = QLineEdit()
-
-        self.px_x.setValidator(QIntValidator())
-        self.px_y.setValidator(QIntValidator())
-
-        self.px_x.textChanged.connect(self.x_changed)
-        self.px_y.textChanged.connect(self.y_changed)
-
-        self.px_x.setEnabled(False)
-        self.px_y.setEnabled(False)
-
-        self.lock_button = LockButton("🔒")
-        self.lock_button.setCheckable(True)
-        self.lock_button.setChecked(True)
-        self.lock_button.clicked.connect(self.lock_was_toggled)
-
-        width_label = QLabel("Width:")
-        height_label = QLabel("Height:")
-
-        size_layout.addWidget(width_label)
-        size_layout.addWidget(self.px_x)
-        size_layout.addWidget(self.lock_button)
-        size_layout.addWidget(height_label)
-        size_layout.addWidget(self.px_y)
-        
-
-        resize_layout.addWidget(resize_header)
-        resize_layout.addLayout(size_layout)
-
-        resize_frame.setLayout(resize_layout)
 
 
         #######
@@ -201,10 +261,6 @@ class MainWindow(QMainWindow):
 
 
 
-    def lock_was_toggled(self, checked):
-        self.lock_button.setText("🔒" if checked else "🔓")
-        print(checked)
-
     def format_was_toggled(self, ext):
         self.target_ext = ext
         self.update_convert()
@@ -219,13 +275,9 @@ class MainWindow(QMainWindow):
             self.selected_file = filepath
 
             img = Image.open(filepath)
-            self.og_x, self.og_y = img.size
+            x, y = img.size
 
-            self.px_x.setEnabled(True)
-            self.px_y.setEnabled(True)
-
-            self.px_x.setText(str(self.og_x))
-            self.px_y.setText(str(self.og_y))
+            self.resize_frame.set_og(x, y)
 
             # print(self.selected_file)
             self.update_convert()
@@ -239,52 +291,7 @@ class MainWindow(QMainWindow):
     def value_changed(self, value):
         self.quality_val.setText(str(value))
         # print(value)
-
-    def x_changed(self, text):
-        if self.lock_button.isChecked() == False:
-            return
-        if text == "": 
-            
-            self.px_x.blockSignals(True)
-            self.px_x.setText("0")
-            self.px_x.blockSignals(False)
-            self.px_y.blockSignals(True)
-            self.px_y.setText("0")
-            self.px_y.blockSignals(False)
-
-
-            return
-        
-
-        new_y = round(int(text) * (self.og_y / self.og_x) )
-
-        # temporarily block signal to stop endless changes
-        self.px_y.blockSignals(True)
-        self.px_y.setText(str(new_y))
-        self.px_y.blockSignals(False)
-
-
-    def y_changed(self, text):
-        if self.lock_button.isChecked() == False:
-            return
-        if text == "": 
-            
-            self.px_y.blockSignals(True)
-            self.px_y.setText("0")
-            self.px_y.blockSignals(False)
-            self.px_x.blockSignals(True)
-            self.px_x.setText("0")
-            self.px_x.blockSignals(False)
-
-            return
-        
-        new_x = round(int(text) * (self.og_x / self.og_y) )
-
-        # temporarily block signal to stop endless changes
-        self.px_x.blockSignals(True)
-        self.px_x.setText(str(new_x))
-        self.px_x.blockSignals(False)
-        
+  
     def update_convert(self):
         ready = (self.selected_file is not None) and (self.target_ext is not None)
         self.convert_button.setEnabled(ready)
