@@ -73,11 +73,10 @@ class ResizeFrame(QFrame):
         size_layout.addWidget(QLabel("Height:"))
         size_layout.addWidget(self.px_y)
         
-        resize_layout = QVBoxLayout()
+        resize_layout = QVBoxLayout(self)
         resize_layout.addWidget(TitleLabel("RESIZE"))
         resize_layout.addLayout(size_layout)
 
-        self.setLayout(resize_layout)
 
     def set_og(self, og_x, og_y):
         # called when image is loaded.
@@ -140,6 +139,33 @@ class ResizeFrame(QFrame):
         self.lock_button.setText("🔒" if checked else "🔓")
         # print(checked)
 
+class QualityFrame(QFrame):
+    def __init__(self):
+        super().__init__()
+        quality_layout = QVBoxLayout(self)
+
+        quality_frame_layout = QHBoxLayout()
+
+        self.quality_slider = QSlider(Qt.Horizontal)
+
+        self.quality_slider.setMinimum(0)
+        self.quality_slider.setMaximum(100)
+        self.quality_slider.setValue(85)
+
+        self.quality_val = QLabel(str(self.quality_slider.value()))
+
+        self.quality_slider.valueChanged.connect(self.value_changed)
+
+        quality_frame_layout.addWidget(self.quality_slider)
+        quality_frame_layout.addWidget(self.quality_val)
+
+        
+        quality_layout.addWidget(TitleLabel("QUALITY"))
+        quality_layout.addLayout(quality_frame_layout)
+
+    def value_changed(self, value):
+        self.quality_val.setText(str(value))
+        print(value)
 
 
 class LeftSideFrame(QFrame):
@@ -203,7 +229,7 @@ class MainWindow(QMainWindow):
         sidebar_layout = QVBoxLayout()
         self.formats_frame = OutputFrame()
         self.resize_frame = ResizeFrame()
-        quality_frame = LeftSideFrame()
+        quality_frame = QualityFrame()
         self.convert_button = QPushButton("Convert")
 
         self.convert_button.clicked.connect(self.conversion_begin)
@@ -217,48 +243,7 @@ class MainWindow(QMainWindow):
 
         left_frame.setLayout(sidebar_layout)
 
-
-        #######
-        # OUTPUTS SECTION    
-        #######
-
         self.formats_frame.format_selected.connect(self.format_was_toggled)
-
-
-        #######
-        # RESIZE SECTION    
-        #######
-
-
-        #######
-        # QUALITY SECTION    
-        #######
-
-        # TODO: connect the bar to actual functinlaity:
-
-        quality_header = TitleLabel("QUALITY")
-        quality_layout = QVBoxLayout()
-
-        quality_frame_layout = QHBoxLayout()
-        self.quality_slider = QSlider(Qt.Horizontal)
-
-        self.quality_slider.setMinimum(0)
-        self.quality_slider.setMaximum(100)
-        self.quality_slider.setValue(85)
-
-        self.quality_val = QLabel(str(self.quality_slider.value()))
-
-        self.quality_slider.valueChanged.connect(self.value_changed)
-
-        quality_frame_layout.addWidget(self.quality_slider)
-        quality_frame_layout.addWidget(self.quality_val)
-
-        
-        quality_layout.addWidget(quality_header)
-        quality_layout.addLayout(quality_frame_layout)
-
-        quality_frame.setLayout(quality_layout)
-
 
 
     def format_was_toggled(self, ext):
@@ -283,14 +268,7 @@ class MainWindow(QMainWindow):
             self.update_convert()
 
     def conversion_begin(self):
-
-        
-
         print(self.selected_file, self.target_ext)
-
-    def value_changed(self, value):
-        self.quality_val.setText(str(value))
-        # print(value)
   
     def update_convert(self):
         ready = (self.selected_file is not None) and (self.target_ext is not None)
