@@ -10,6 +10,15 @@ from PySide6.QtWidgets import (QApplication, QMainWindow, QHBoxLayout, QFrame,
                                )
 # TODO: GUI make it pretty according to mockup
 
+class TitleLabel(QLabel):
+    def __init__(self, txt):
+        super().__init__(txt)
+
+class FormatButton(QPushButton):
+    def __init__(self, txt):
+        super().__init__(txt)
+        self.setCheckable(True)
+
 class LockButton(QPushButton):
     def __init__(self, txt):
         super().__init__(txt)
@@ -167,55 +176,66 @@ class QualityFrame(QFrame):
         self.quality_val.setText(str(value))
         print(value)
 
+class TopBar(QFrame):
+    def __init__(self):
+        super().__init__()
+        self.setFixedHeight(64)
 
-class LeftSideFrame(QFrame):
+class LeftFrame(QFrame):
+    convert_clicked = Signal()
+
     def __init__(self):
         super().__init__()
 
-class SideFrame(QFrame):
+        # create left side bar elements
+        self.formats_frame = OutputFrame()
+        self.resize_frame = ResizeFrame()
+        quality_frame = QualityFrame()
+        self.convert_button = QPushButton("Convert")
+
+        self.convert_button.setEnabled(False)
+        self.convert_button.clicked.connect(self.convert_clicked.emit)
+
+        sidebar_layout = QVBoxLayout(self)
+        sidebar_layout.setContentsMargins(0, 0, 0, 0)
+        sidebar_layout.setSpacing(0)
+        sidebar_layout.addWidget(self.formats_frame)
+        sidebar_layout.addWidget(self.resize_frame)
+        sidebar_layout.addWidget(quality_frame)
+        sidebar_layout.addWidget(self.convert_button)
+    
+    def conversion_begin(self):
+        print(self.selected_file, self.target_ext)
+
+class RightFrame(QWidget):
     def __init__(self):
         super().__init__()
-
-
-class TitleLabel(QLabel):
-    def __init__(self, txt):
-        super().__init__(txt)
-
-class FormatButton(QPushButton):
-    def __init__(self, txt):
-        super().__init__(txt)
-        self.setCheckable(True)
 
 class MainWindow(QMainWindow):
     def __init__(self):
-        # parent class init
         super().__init__()
 
         self.selected_file = None
         self.target_ext = None
-        
 
         self.setWindowTitle("ImageConverter")
-
         self.setGeometry(700, 0, 700, 500)
 
         # create two separate panels
-        left_frame = SideFrame()
-        right_frame = SideFrame()
+        self.left_frame = LeftFrame()
+        self.left_frame.setFixedWidth(300)
+        right_frame = RightFrame()
 
         main_layout = QHBoxLayout()
         main_layout.setSpacing(0)
-        main_layout.addWidget(left_frame)
+        main_layout.addWidget(self.left_frame)
         main_layout.addWidget(right_frame)
 
         # attach main layout to widget
         central = QWidget()
         central.setLayout(main_layout)
         self.setCentralWidget(central)
-        # make left_frame fixed
-        left_frame.setFixedWidth(300)
 
-        # right side
         # add upload icon later
         select_layout = QHBoxLayout()
         select_button = QPushButton("Browse")
@@ -224,27 +244,8 @@ class MainWindow(QMainWindow):
         select_layout.addWidget(select_button)
         right_frame.setLayout(select_layout)
         
-
-        # create left side bar elements
-        sidebar_layout = QVBoxLayout()
-        self.formats_frame = OutputFrame()
-        self.resize_frame = ResizeFrame()
-        quality_frame = QualityFrame()
-        self.convert_button = QPushButton("Convert")
-
-        self.convert_button.clicked.connect(self.conversion_begin)
-        self.convert_button.setEnabled(False)
-
-        sidebar_layout.setSpacing(0)
-        sidebar_layout.addWidget(self.formats_frame)
-        sidebar_layout.addWidget(self.resize_frame)
-        sidebar_layout.addWidget(quality_frame)
-        sidebar_layout.addWidget(self.convert_button)
-
-        left_frame.setLayout(sidebar_layout)
-
-        self.formats_frame.format_selected.connect(self.format_was_toggled)
-
+        self.left_frame.formats_frame.format_selected.connect(self.format_was_toggled)
+        self.left_frame.convert_clicked.connect(self.conversion_begin)
 
     def format_was_toggled(self, ext):
         self.target_ext = ext
@@ -262,23 +263,22 @@ class MainWindow(QMainWindow):
             img = Image.open(filepath)
             x, y = img.size
 
-            self.resize_frame.set_og(x, y)
+            self.left_frame.resize_frame.set_og(x, y)
 
             # print(self.selected_file)
             self.update_convert()
 
     def conversion_begin(self):
         print(self.selected_file, self.target_ext)
-  
+    
     def update_convert(self):
         ready = (self.selected_file is not None) and (self.target_ext is not None)
-        self.convert_button.setEnabled(ready)
+        self.left_frame.convert_button.setEnabled(ready)
 
 
 
 
 def main():
-
 
     app = QApplication(sys.argv)
     window = MainWindow()
