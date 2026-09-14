@@ -8,7 +8,7 @@ from PySide6.QtWidgets import (QApplication, QMainWindow, QHBoxLayout, QFrame,
                                QSlider, QLineEdit, QLabel, QButtonGroup, 
                                QFileDialog
                                )
-# TODO: GUI make it pretty according to mockup
+VER = "v" + "0.1.1"
 
 class TitleLabel(QLabel):
     def __init__(self, txt):
@@ -186,14 +186,20 @@ class QualityFrame(QFrame):
 class TopBar(QFrame):
     def __init__(self):
         super().__init__()
-        self.setFixedHeight(64)
+        self.setFixedHeight(40)
+        
+        layout = QHBoxLayout(self)
+        layout.addWidget(TitleLabel("ImageConverter"))
+        layout.addStretch()
+        layout.addWidget(QLabel(VER))
+
 
 class LeftFrame(QFrame):
     convert_clicked = Signal()
 
     def __init__(self):
         super().__init__()
-
+        self.setFixedWidth(300)
         # create left side bar elements
         self.formats_frame = OutputFrame()
         self.resize_frame = ResizeFrame()
@@ -244,9 +250,15 @@ class MainWindow(QMainWindow):
         self.setWindowTitle("ImageConverter")
         self.setGeometry(700, 0, 900, 500)
 
+        # create top bar
+        top_bar = TopBar()
+        outer_layout = QVBoxLayout()
+        outer_layout.setContentsMargins(0, 0, 0, 0)
+        outer_layout.setSpacing(0)
+        outer_layout.addWidget(top_bar)
+
         # create two separate panels
         self.left_frame = LeftFrame()
-        self.left_frame.setFixedWidth(300)
         self.right_frame = RightFrame()
 
         main_layout = QHBoxLayout()
@@ -254,9 +266,11 @@ class MainWindow(QMainWindow):
         main_layout.addWidget(self.left_frame)
         main_layout.addWidget(self.right_frame)
 
+        outer_layout.addLayout(main_layout)
+
         # attach main layout to widget
         central = QWidget()
-        central.setLayout(main_layout)
+        central.setLayout(outer_layout)
         self.setCentralWidget(central)
         
         self.left_frame.formats_frame.format_selected.connect(self.format_was_toggled)
@@ -283,7 +297,6 @@ class MainWindow(QMainWindow):
     def update_convert(self):
         ready = (self.selected_file is not None) and (self.target_ext is not None)
         self.left_frame.convert_button.setEnabled(ready)
-
 
 
 

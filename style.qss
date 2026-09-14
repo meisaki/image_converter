@@ -94,7 +94,7 @@ QSlider::sub-page:horizontal {
 }
 
 QSlider::handle:horizontal {
-    border: 1px solid white;
+    border: 1px solid whitesmoke;
     background: #646478;
     width: 10px;
     margin: -3px 0;
@@ -139,4 +139,24 @@ RightFrame QPushButton {
 RightFrame QPushButton:hover {
     background-color: #1f1f25;
     border: 2px solid #747488;
+}
+
+/* 
+Top Bar
+*/
+TopBar {
+    border-bottom: 1px solid #646464;
+    
+}
+
+TopBar QLabel{
+    color: #64d2b9;
+    background-color: #646478;
+}
+TopBar TitleLabel{
+    background-color: transparent;
+    padding: -2px;
+    font-size: 14px;
+    font-weight: normal;
+    color: whitesmoke;
 }
