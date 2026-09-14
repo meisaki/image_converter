@@ -23,6 +23,10 @@ class LockButton(QPushButton):
     def __init__(self, txt):
         super().__init__(txt)
 
+class ValueLabel(QLabel):
+    def __init__(self, txt):
+        super().__init__(txt)
+
 class OutputFrame(QFrame):
     format_selected = Signal(str)
 
@@ -30,6 +34,7 @@ class OutputFrame(QFrame):
         super().__init__()
 
         formats_layout = QVBoxLayout(self)
+        formats_layout.setContentsMargins(0, 0, 0, 0)
         self.outputs_group = QButtonGroup()
 
         outputs_grid = QGridLayout()
@@ -83,6 +88,7 @@ class ResizeFrame(QFrame):
         size_layout.addWidget(self.px_y)
         
         resize_layout = QVBoxLayout(self)
+        resize_layout.setContentsMargins(0, 0, 0, 0)
         resize_layout.addWidget(TitleLabel("RESIZE"))
         resize_layout.addLayout(size_layout)
 
@@ -152,6 +158,7 @@ class QualityFrame(QFrame):
     def __init__(self):
         super().__init__()
         quality_layout = QVBoxLayout(self)
+        quality_layout.setContentsMargins(0, 0, 0, 0)
 
         quality_frame_layout = QHBoxLayout()
 
@@ -161,7 +168,7 @@ class QualityFrame(QFrame):
         self.quality_slider.setMaximum(100)
         self.quality_slider.setValue(85)
 
-        self.quality_val = QLabel(str(self.quality_slider.value()))
+        self.quality_val = ValueLabel(str(self.quality_slider.value()))
 
         self.quality_slider.valueChanged.connect(self.value_changed)
 
@@ -212,10 +219,12 @@ class RightFrame(QWidget):
 
     def __init__(self):
         super().__init__()
+        self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
         select_layout = QVBoxLayout(self)
-        self.select_button = QPushButton("Browse")
+        # possibly do drag and drop
+        self.select_button = QPushButton("Browse Images Here") 
         self.select_button.clicked.connect(self.browse_was_clicked)
-        select_layout.addWidget(self.select_button)
+        select_layout.addWidget(self.select_button, alignment=Qt.AlignmentFlag.AlignCenter)
     
     def browse_was_clicked(self):
         filepath, _ = QFileDialog.getOpenFileName(
@@ -233,7 +242,7 @@ class MainWindow(QMainWindow):
         self.target_ext = None
 
         self.setWindowTitle("ImageConverter")
-        self.setGeometry(700, 0, 700, 500)
+        self.setGeometry(700, 0, 900, 500)
 
         # create two separate panels
         self.left_frame = LeftFrame()
@@ -249,7 +258,6 @@ class MainWindow(QMainWindow):
         central = QWidget()
         central.setLayout(main_layout)
         self.setCentralWidget(central)
-
         
         self.left_frame.formats_frame.format_selected.connect(self.format_was_toggled)
         self.left_frame.convert_clicked.connect(self.conversion_begin)
@@ -267,7 +275,6 @@ class MainWindow(QMainWindow):
 
             self.left_frame.resize_frame.set_og(x, y)
 
-            # print(self.selected_file)
             self.update_convert()
 
     def conversion_begin(self):

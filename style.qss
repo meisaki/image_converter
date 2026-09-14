@@ -1,49 +1,142 @@
 QWidget {
-    background-color: #2b2b2b;
-}
-
-QLabel{
-    color: #646478;
-}
-
-LeftSideFrame{
     background-color: #0f0f1a;
-    border: 1px solid #646464;
+    color: whitesmoke;
+    font-family: "verdana";
+    font-size: 13px;
 }
 
-SideFrame{
-    background-color: #08080b;
+LeftFrame{
+    border: none;
+    border-right: 1px solid #646464;
+}
+
+OutputFrame, ResizeFrame, QualityFrame {
+    border-bottom: 1px solid #646464;
+    padding: 10px;
 }
 
 TitleLabel{
     color: #646478;
-    font-family: verdana;
-    font-size: 13px;
+    font-size: 11px;
+    font-weight: bold;
+    padding-bottom: 8px;
 }
 
+/* 
+Output Frame
+*/
 FormatButton{
-    font-family: verdana;
     background-color: #1a1d21;
     color: #646478;
     border: 1px solid #333;
     border-radius: 8px;
-    padding: 14px;
-    font-size: 14px;
+    padding: 11px;
+    margin: 1px;
 }
-
 FormatButton:hover{
     border: 1px solid #64d2b9;
 }
-
 FormatButton:checked{
     background-color: #64d2b9;
-    color: #0d0f12;
+    color: black;
     border: 1px solid #64d2b9;
+    font-weight: bold;
 }
 
-LockButton:checked{
+/* 
+Resize Frame
+*/
+LockButton{
+    background-color: #1a1d21;
+    border: 1px solid #333;
     padding: 5px 10px;
-    border-radius: 18px;
-    border: 1px solid #ffffff;
+    border-radius: 8px;
+}
+LockButton:checked{
+    background-color: #64d2b9;
+    border: 1px solid #64d2b9;
+}
+QLineEdit{
+    background-color: #1a1d21;
+    border: 1px solid #333;
+    padding: 3px 6px;
+    border-radius: 5px;
+}
+QLineEdit:disabled {
+    background-color: transparent;
+}
+ResizeFrame QLabel {
+    background-color: transparent;
+    color: #646478;
+}
 
+/* 
+Quality Frame
+*/
+ValueLabel {
+    color: #64d2b9;
+    background-color: transparent;
+}
+
+QSlider{
+    background: transparent;
+}
+
+QSlider::groove:horizontal {
+    height: 7px;
+    background: #646478;
+    border-radius: 3px;
+    /* margin: 2px 0; */
+}
+QSlider::sub-page:horizontal {
+    background: #64d2b9;
+    border-radius: 3px;
+}
+
+QSlider::handle:horizontal {
+    border: 1px solid white;
+    background: #646478;
+    width: 10px;
+    margin: -3px 0;
+    border-radius: 5px;
+}
+
+/* 
+Convert Button
+*/
+LeftFrame > QPushButton {
+    /* background: transparent; */
+    background-color:#64d2b9;
+    color: black;
+    font-size: 15px;
+    font-weight: bold;
+    border-radius: 8px;
+    padding: 12px;
+    margin: 8px;
+}
+LeftFrame > QPushButton:disabled {
+    background-color: #1f2226;
+    color: #646478;
+}
+
+/*
+Right Frame
+*/
+RightFrame {
+    background-color: #080810;
+}
+RightFrame QPushButton {
+    background-color: #0f0f15;
+    border: 2px dashed #646478;
+    border-radius: 40px;
+    padding: 10px 12px;
+    max-width: 400px;
+    min-width: 400px;
+    height: 300px;
+    color: #646478;
+    font-size: 20px;
+}
+RightFrame QPushButton:hover {
+    background-color: #1f1f25;
+    border: 2px solid #747488;
 }
