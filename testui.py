@@ -193,7 +193,6 @@ class TopBar(QFrame):
         layout.addStretch()
         layout.addWidget(QLabel(VER))
 
-
 class LeftFrame(QFrame):
     convert_clicked = Signal()
 
@@ -292,7 +291,14 @@ class MainWindow(QMainWindow):
             self.update_convert()
 
     def conversion_begin(self):
-        print(self.selected_file, self.target_ext)
+        with Image.open(self.selected_file) as im:
+            if self.target_ext in ("JPEG"):
+                im = im.convert("RGB")
+
+            im = im.resize([int(self.left_frame.resize_frame.px_x.text()),
+                            int(self.left_frame.resize_frame.px_y.text())])          
+
+            im.save("output"+"."+self.target_ext, self.target_ext)
     
     def update_convert(self):
         ready = (self.selected_file is not None) and (self.target_ext is not None)

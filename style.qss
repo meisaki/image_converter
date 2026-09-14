@@ -118,6 +118,9 @@ LeftFrame > QPushButton:disabled {
     background-color: #1f2226;
     color: #646478;
 }
+LeftFrame > QPushButton:hover {
+    border: 3px solid #44b299;
+}
 
 /*
 Right Frame
@@ -148,7 +151,6 @@ TopBar {
     border-bottom: 1px solid #646464;
     
 }
-
 TopBar QLabel{
     color: #64d2b9;
     background-color: #646478;
