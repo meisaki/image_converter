@@ -8,7 +8,7 @@ from PySide6.QtWidgets import (QApplication, QMainWindow, QHBoxLayout, QFrame,
                                QSlider, QLineEdit, QLabel, QButtonGroup, 
                                QFileDialog
                                )
-VER = "v" + "0.2.2"
+VER = "v" + "0.2.3"
 
 class TitleLabel(QLabel):
     def __init__(self, txt):
@@ -106,6 +106,8 @@ class ResizeFrame(QFrame):
         self.px_x.blockSignals(False)
         self.px_y.blockSignals(False)
 
+        self.new_size.emit(int(self.px_x.text()), int(self.px_y.text()))
+
     def x_changed(self, text):
         if self.lock_button.isChecked() == False:
             return
@@ -126,7 +128,7 @@ class ResizeFrame(QFrame):
             self.px_y.setText(str(new_y))
             self.px_y.blockSignals(False)
 
-        # self.new_size.emit(int(self.px_x.text()), int(self.px_y.text()))
+        self.new_size.emit(int(self.px_x.text()), int(self.px_y.text()))
     
     def y_changed(self, text):
         if self.lock_button.isChecked() == False:
@@ -148,7 +150,7 @@ class ResizeFrame(QFrame):
             self.px_x.setText(str(new_x))
             self.px_x.blockSignals(False)
 
-        # self.new_size.emit(int(self.px_x.text()), int(self.px_y.text()))
+        self.new_size.emit(int(self.px_x.text()), int(self.px_y.text()))
 
     def lock_was_toggled(self, checked):
         self.lock_button.setText("🔒" if checked else "🔓")
@@ -242,6 +244,8 @@ class MainWindow(QMainWindow):
 
         self.selected_file = None
         self.target_ext = None
+        self.target_x = None
+        self.target_y = None
 
         self.setWindowTitle("ImageConverter")
         self.setGeometry(700, 0, 900, 500)
@@ -272,6 +276,7 @@ class MainWindow(QMainWindow):
         self.left_frame.formats_frame.format_selected.connect(self.format_was_toggled)
         self.left_frame.convert_clicked.connect(self.conversion_begin)
         self.right_frame.file_selected.connect(self.on_file_selected)
+        self.left_frame.resize_frame.new_size.connect(self.new_size_defined)
 
     def format_was_toggled(self, ext):
         self.target_ext = ext
@@ -292,8 +297,7 @@ class MainWindow(QMainWindow):
             if self.target_ext in ("JPEG"):
                 im = im.convert("RGB")
 
-            im = im.resize([int(self.left_frame.resize_frame.px_x.text()),
-                            int(self.left_frame.resize_frame.px_y.text())])          
+            im = im.resize([self.target_x, self.target_y])          
 
             file_name = self.selected_file.rsplit('/', 1)[1].rsplit('.', 1)[0]
 
@@ -303,6 +307,11 @@ class MainWindow(QMainWindow):
         ready = (self.selected_file is not None) and (self.target_ext is not None)
         self.left_frame.convert_button.setEnabled(ready)
 
+    def new_size_defined(self, new_x, new_y):
+        # print(new_x, new_y)
+        self.target_x = new_x
+        self.target_y = new_y
+        print(self.target_x, self.target_y)
 
 
 def main():
