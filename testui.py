@@ -8,7 +8,7 @@ from PySide6.QtWidgets import (QApplication, QMainWindow, QHBoxLayout, QFrame,
                                QSlider, QLineEdit, QLabel, QButtonGroup, 
                                QFileDialog
                                )
-VER = "v" + "0.1.1"
+VER = "v" + "0.2.2"
 
 class TitleLabel(QLabel):
     def __init__(self, txt):
@@ -216,9 +216,6 @@ class LeftFrame(QFrame):
         sidebar_layout.addWidget(quality_frame)
         sidebar_layout.addWidget(self.convert_button)
     
-    def conversion_begin(self):
-        print(self.selected_file, self.target_ext)
-
 class RightFrame(QWidget):
     file_selected = Signal(str)
 
@@ -298,7 +295,9 @@ class MainWindow(QMainWindow):
             im = im.resize([int(self.left_frame.resize_frame.px_x.text()),
                             int(self.left_frame.resize_frame.px_y.text())])          
 
-            im.save("output"+"."+self.target_ext, self.target_ext)
+            file_name = self.selected_file.rsplit('/', 1)[1].rsplit('.', 1)[0]
+
+            im.save(file_name+'.'+self.target_ext, self.target_ext)
     
     def update_convert(self):
         ready = (self.selected_file is not None) and (self.target_ext is not None)
