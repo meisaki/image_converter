@@ -8,7 +8,7 @@ from PySide6.QtWidgets import (QApplication, QMainWindow, QHBoxLayout, QFrame,
                                QSlider, QLineEdit, QLabel, QButtonGroup, 
                                QFileDialog, QMessageBox
                                )
-VER = "v" + "0.2.5"
+VER = "v" + "0.3.5"
 
 class TitleLabel(QLabel):
     def __init__(self, txt):
@@ -157,6 +157,7 @@ class ResizeFrame(QFrame):
         # print(checked)
 
 class QualityFrame(QFrame):
+    new_val = Signal(int)
     def __init__(self):
         super().__init__()
         quality_layout = QVBoxLayout(self)
@@ -185,7 +186,8 @@ class QualityFrame(QFrame):
 
     def value_changed(self, value):
         self.quality_val.setText(str(value))
-        print(value)
+        self.new_val.emit(value)
+
 
 class TopBar(QFrame):
     def __init__(self):
@@ -206,7 +208,7 @@ class LeftFrame(QFrame):
         # create left side bar elements
         self.formats_frame = OutputFrame()
         self.resize_frame = ResizeFrame()
-        quality_frame = QualityFrame()
+        self.quality_frame = QualityFrame()
         self.convert_button = QPushButton("Convert")
 
         self.convert_button.setEnabled(False)
@@ -217,7 +219,7 @@ class LeftFrame(QFrame):
         sidebar_layout.setSpacing(0)
         sidebar_layout.addWidget(self.formats_frame)
         sidebar_layout.addWidget(self.resize_frame)
-        sidebar_layout.addWidget(quality_frame)
+        sidebar_layout.addWidget(self.quality_frame)
         sidebar_layout.addWidget(self.convert_button)
     
 class RightFrame(QWidget):
@@ -256,6 +258,7 @@ class MainWindow(QMainWindow):
         self.target_ext = None
         self.target_x = None
         self.target_y = None
+        self.val = None
 
         self.setWindowTitle("ImageConverter")
         self.setGeometry(700, 0, 900, 500)
@@ -287,7 +290,11 @@ class MainWindow(QMainWindow):
         self.left_frame.convert_clicked.connect(self.conversion_begin)
         self.right_frame.file_selected.connect(self.on_file_selected)
         self.left_frame.resize_frame.new_size.connect(self.new_size_defined)
+        self.left_frame.quality_frame.new_val.connect(self.set_new_val)
 
+    def set_new_val(self, val):
+        self.val = val
+        
     def format_was_toggled(self, ext):
         self.target_ext = ext
         self.update_convert()
@@ -304,14 +311,20 @@ class MainWindow(QMainWindow):
 
     def conversion_begin(self):
         with Image.open(self.selected_file) as im:
-            if self.target_ext in ("JPEG"):
+            if self.target_ext == ("JPEG"):
                 im = im.convert("RGB")
-
-            im = im.resize([self.target_x, self.target_y])          
 
             file_name = self.selected_file.rsplit('/', 1)[1].rsplit('.', 1)[0]
 
-            im.save(file_name+'.'+self.target_ext, self.target_ext)
+            im = im.resize((self.target_x, self.target_y), Image.Resampling.LANCZOS)     
+
+            kwarg = {}
+            if self.target_ext in ["JPEG", "WebP"]:
+                kwarg["quality"] = min(self.val, 95)
+            elif self.target_ext == "PNG":
+                 kwarg["compress_level"] = round(self.val / 100 * 9)
+
+            im.save(file_name+'.'+self.target_ext, self.target_ext, **kwarg)
     
     def update_convert(self):
         ready = (self.selected_file is not None) and (self.target_ext is not None)
@@ -321,7 +334,7 @@ class MainWindow(QMainWindow):
         # print(new_x, new_y)
         self.target_x = new_x
         self.target_y = new_y
-        print(self.target_x, self.target_y)
+        # print(self.target_x, self.target_y)
 
 
 def main():
