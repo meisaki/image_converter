@@ -6,7 +6,7 @@ from PySide6.QtGui import QIntValidator
 from PySide6.QtWidgets import (QApplication, QMainWindow, QHBoxLayout, QFrame, 
                                QWidget, QVBoxLayout, QGridLayout, QPushButton,
                                QSlider, QLineEdit, QLabel, QButtonGroup, 
-                               QFileDialog
+                               QFileDialog, QMessageBox
                                )
 VER = "v" + "0.2.3"
 
@@ -231,12 +231,20 @@ class RightFrame(QWidget):
         select_layout.addWidget(self.select_button, alignment=Qt.AlignmentFlag.AlignCenter)
     
     def browse_was_clicked(self):
+
         filepath, _ = QFileDialog.getOpenFileName(
             self, "Select Image", "", 
             "Images (*.png *.jpg *.jpeg *.webp *.jpe)"
         )
         if filepath:
-            self.file_selected.emit(filepath)
+            try:
+                with Image.open(filepath) as im:
+                    self.file_selected.emit(filepath)
+            except Exception as e:
+                QMessageBox.critical(self, "Invalid", 
+                                     "The image could not be opened.\n\n" 
+                                     + str(e))
+            
 
 class MainWindow(QMainWindow):
     def __init__(self):

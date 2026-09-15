@@ -162,3 +162,11 @@ TopBar TitleLabel{
     font-weight: normal;
     color: whitesmoke;
 }
+
+QMessageBox QPushButton{
+    border:1px solid #646464;
+    border-radius: 10px;
+    /* background-color: #646464; */
+    padding: -130px;
+    /* width: -10px; */
+}
