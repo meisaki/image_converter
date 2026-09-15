@@ -8,7 +8,7 @@ from PySide6.QtWidgets import (QApplication, QMainWindow, QHBoxLayout, QFrame,
                                QSlider, QLineEdit, QLabel, QButtonGroup, 
                                QFileDialog, QMessageBox
                                )
-VER = "v" + "0.2.3"
+VER = "v" + "0.2.5"
 
 class TitleLabel(QLabel):
     def __init__(self, txt):
@@ -171,6 +171,8 @@ class QualityFrame(QFrame):
         self.quality_slider.setValue(85)
 
         self.quality_val = ValueLabel(str(self.quality_slider.value()))
+        self.quality_val.setFixedWidth(
+            self.quality_val.fontMetrics().horizontalAdvance("100") + 2)
 
         self.quality_slider.valueChanged.connect(self.value_changed)
 
