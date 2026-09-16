@@ -2,13 +2,13 @@
 import sys
 from PIL import Image
 from PySide6.QtCore import Qt, Signal
-from PySide6.QtGui import QIntValidator
+from PySide6.QtGui import QIntValidator, QPixmap
 from PySide6.QtWidgets import (QApplication, QMainWindow, QHBoxLayout, QFrame, 
                                QWidget, QVBoxLayout, QGridLayout, QPushButton,
                                QSlider, QLineEdit, QLabel, QButtonGroup, 
-                               QFileDialog, QMessageBox
+                               QFileDialog, QMessageBox, QSizePolicy
                                )
-VER = "v" + "0.3.5"
+VER = "v" + "0.4.5"
 
 class TitleLabel(QLabel):
     def __init__(self, txt):
@@ -94,19 +94,30 @@ class ResizeFrame(QFrame):
 
 
     def set_og(self, og_x, og_y):
-        # called when image is loaded.
+
         self.og_x = og_x
         self.og_y = og_y
-        self.px_x.setEnabled(True)
-        self.px_y.setEnabled(True)
+
         self.px_x.blockSignals(True)
         self.px_y.blockSignals(True)
-        self.px_x.setText(str(self.og_x))
-        self.px_y.setText(str(self.og_y))
+
+        if og_x == 0:
+            self.px_x.clear()
+            self.px_y.clear()
+            self.px_x.setEnabled(False)
+            self.px_y.setEnabled(False)
+        else:
+            self.px_x.setEnabled(True)
+            self.px_y.setEnabled(True)
+            self.px_x.setText(str(self.og_x))
+            self.px_y.setText(str(self.og_y))
+            
+
         self.px_x.blockSignals(False)
         self.px_y.blockSignals(False)
 
-        self.new_size.emit(int(self.px_x.text()), int(self.px_y.text()))
+        self.new_size.emit(self.og_x, self.og_y)
+        
 
     def x_changed(self, text):
         if self.lock_button.isChecked() == False:
@@ -228,11 +239,24 @@ class RightFrame(QWidget):
     def __init__(self):
         super().__init__()
         self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
-        select_layout = QVBoxLayout(self)
+        self.select_layout = QVBoxLayout(self)
+
+        self.img_container = QWidget()
+        self.img_container.hide()
+        self.img_label = QLabel(self.img_container)
+
+        self.remove_button = QPushButton("✕", self.img_container)
+        self.remove_button.setObjectName("removeButton")
+        self.remove_button.setFixedSize(24, 24)
+        self.remove_button.clicked.connect(self.remove_img)
+
+
         # possibly do drag and drop
         self.select_button = QPushButton("Browse Images Here") 
         self.select_button.clicked.connect(self.browse_was_clicked)
-        select_layout.addWidget(self.select_button, alignment=Qt.AlignmentFlag.AlignCenter)
+
+        self.select_layout.addWidget(self.img_container, alignment=Qt.AlignmentFlag.AlignCenter)
+        self.select_layout.addWidget(self.select_button, alignment=Qt.AlignmentFlag.AlignCenter)
     
     def browse_was_clicked(self):
 
@@ -244,17 +268,34 @@ class RightFrame(QWidget):
             try:
                 with Image.open(filepath) as im:
                     self.file_selected.emit(filepath)
+                
+                self.select_button.hide()
+                pixmap = QPixmap(filepath).scaled(
+                    300, 300,Qt.AspectRatioMode.KeepAspectRatio)
+                self.img_label.setPixmap(pixmap)
+                self.img_label.resize(pixmap.size())
+                self.img_container.setFixedSize(pixmap.size())
+                self.img_container.show()
+
+                self.remove_button.move(pixmap.width() - 28, 4)
+                self.remove_button.raise_()
+
             except Exception as e:
                 QMessageBox.critical(self, "Invalid", 
                                      "The image could not be opened.\n\n" 
                                      + str(e))
+    def remove_img(self):
+        self.img_label.clear()
+        self.img_container.hide()
+        self.select_button.show()
+        self.file_selected.emit("")
             
 
 class MainWindow(QMainWindow):
     def __init__(self):
         super().__init__()
 
-        self.selected_file = None
+        self.selected_file = ""
         self.target_ext = None
         self.target_x = None
         self.target_y = None
@@ -301,11 +342,12 @@ class MainWindow(QMainWindow):
 
     def on_file_selected(self, filepath):
             self.selected_file = filepath
-
-            img = Image.open(filepath)
-            x, y = img.size
-
-            self.left_frame.resize_frame.set_og(x, y)
+            if self.selected_file == "":
+                self.left_frame.resize_frame.set_og(0, 0)
+            else:
+                with Image.open(filepath) as img:
+                    x, y = img.size
+                self.left_frame.resize_frame.set_og(x, y)
 
             self.update_convert()
 
@@ -316,7 +358,8 @@ class MainWindow(QMainWindow):
 
             file_name = self.selected_file.rsplit('/', 1)[1].rsplit('.', 1)[0]
 
-            im = im.resize((self.target_x, self.target_y), Image.Resampling.LANCZOS)     
+            im = im.resize((self.target_x, self.target_y), 
+                           Image.Resampling.LANCZOS)
 
             kwarg = {}
             if self.target_ext in ["JPEG", "WebP"]:
@@ -327,14 +370,12 @@ class MainWindow(QMainWindow):
             im.save(file_name+'.'+self.target_ext, self.target_ext, **kwarg)
     
     def update_convert(self):
-        ready = (self.selected_file is not None) and (self.target_ext is not None)
+        ready = (self.selected_file != "") and (self.target_ext is not None)
         self.left_frame.convert_button.setEnabled(ready)
 
     def new_size_defined(self, new_x, new_y):
-        # print(new_x, new_y)
         self.target_x = new_x
         self.target_y = new_y
-        # print(self.target_x, self.target_y)
 
 
 def main():
