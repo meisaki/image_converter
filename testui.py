@@ -6,9 +6,9 @@ from PySide6.QtGui import QIntValidator, QPixmap
 from PySide6.QtWidgets import (QApplication, QMainWindow, QHBoxLayout, QFrame, 
                                QWidget, QVBoxLayout, QGridLayout, QPushButton,
                                QSlider, QLineEdit, QLabel, QButtonGroup, 
-                               QFileDialog, QMessageBox, QSizePolicy
+                               QFileDialog, QMessageBox
                                )
-VER = "v" + "0.4.5"
+VER = "v" + "0.4.6"
 
 class TitleLabel(QLabel):
     def __init__(self, txt):
@@ -18,14 +18,6 @@ class FormatButton(QPushButton):
     def __init__(self, txt):
         super().__init__(txt)
         self.setCheckable(True)
-
-class LockButton(QPushButton):
-    def __init__(self, txt):
-        super().__init__(txt)
-
-class ValueLabel(QLabel):
-    def __init__(self, txt):
-        super().__init__(txt)
 
 class OutputFrame(QFrame):
     format_selected = Signal(str)
@@ -75,7 +67,8 @@ class ResizeFrame(QFrame):
         self.px_x.setEnabled(False)
         self.px_y.setEnabled(False)
 
-        self.lock_button = LockButton("🔒")
+        self.lock_button = QPushButton("🔒")
+        self.lock_button.setObjectName("lockButton")
         self.lock_button.setCheckable(True)
         self.lock_button.setChecked(True)
         self.lock_button.clicked.connect(self.lock_was_toggled)
@@ -182,7 +175,8 @@ class QualityFrame(QFrame):
         self.quality_slider.setMaximum(100)
         self.quality_slider.setValue(85)
 
-        self.quality_val = ValueLabel(str(self.quality_slider.value()))
+        self.quality_val = QLabel(str(self.quality_slider.value()))
+        self.quality_val.setObjectName("valueLabel")
         self.quality_val.setFixedWidth(
             self.quality_val.fontMetrics().horizontalAdvance("100") + 2)
 

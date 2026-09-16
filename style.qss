@@ -46,13 +46,13 @@ FormatButton:checked{
 /* 
 Resize Frame
 */
-LockButton{
+ResizeFrame QPushButton#lockButton{
     background-color: #1a1d21;
     border: 1px solid #333;
     padding: 5px 10px;
     border-radius: 8px;
 }
-LockButton:checked{
+ResizeFrame QPushButton#lockButton:checked{
     background-color: #64d2b9;
     border: 1px solid #64d2b9;
 }
@@ -73,7 +73,7 @@ ResizeFrame QLabel {
 /* 
 Quality Frame
 */
-ValueLabel {
+QualityFrame QLabel#valueLabel {
     color: #64d2b9;
     background-color: transparent;
 }
