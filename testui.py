@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 import sys
+import os
 from PIL import Image
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtGui import QIntValidator, QPixmap
@@ -8,7 +9,7 @@ from PySide6.QtWidgets import (QApplication, QMainWindow, QHBoxLayout, QFrame,
                                QSlider, QLineEdit, QLabel, QButtonGroup, 
                                QFileDialog, QMessageBox
                                )
-VER = "v" + "0.4.6"
+VER = "v" + "0.4.7"
 
 class TitleLabel(QLabel):
     def __init__(self, txt):
@@ -17,7 +18,7 @@ class TitleLabel(QLabel):
 class FormatButton(QPushButton):
     def __init__(self, txt):
         super().__init__(txt)
-        self.setCheckable(True)
+        self.setCheckable(txt != "ELSE")
 
 class OutputFrame(QFrame):
     format_selected = Signal(str)
@@ -293,7 +294,7 @@ class MainWindow(QMainWindow):
         self.target_ext = None
         self.target_x = None
         self.target_y = None
-        self.val = None
+        self.val = 85
 
         self.setWindowTitle("ImageConverter")
         self.setGeometry(700, 0, 900, 500)
@@ -350,7 +351,10 @@ class MainWindow(QMainWindow):
             if self.target_ext == ("JPEG"):
                 im = im.convert("RGB")
 
-            file_name = self.selected_file.rsplit('/', 1)[1].rsplit('.', 1)[0]
+            # file_name = self.selected_file.rsplit('/', 1)[1].rsplit('.', 1)[0]
+            # os independent
+            file_name = os.path.split(self.selected_file)[1]
+            root = os.path.splitext(file_name)[0]
 
             im = im.resize((self.target_x, self.target_y), 
                            Image.Resampling.LANCZOS)
@@ -361,7 +365,7 @@ class MainWindow(QMainWindow):
             elif self.target_ext == "PNG":
                  kwarg["compress_level"] = round(self.val / 100 * 9)
 
-            im.save(file_name+'.'+self.target_ext, self.target_ext, **kwarg)
+            im.save(root+'.'+self.target_ext, self.target_ext, **kwarg)
     
     def update_convert(self):
         ready = (self.selected_file != "") and (self.target_ext is not None)
