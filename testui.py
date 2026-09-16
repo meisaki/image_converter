@@ -293,6 +293,8 @@ class RightFrame(QWidget):
     of the image and an remove icon ("x") to its top right corner.
 
     sends signal once file is selected/removed
+
+    idea: implement drag/drop functionality
     """
     file_selected = Signal(str)
 
