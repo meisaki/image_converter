@@ -2,6 +2,8 @@
 
 A simple program to convert image files between different formats.
 
+![screenshot](images/gui1.png)
+
 ## Supported Formats
 
 The program supports 3 most common image formats
@@ -24,9 +26,10 @@ Requires Python 3.9+.
 ## GUI Usage
 
 1. Open the app.
-2. Select the image file to convert.
+2. Click "browse image" and select the image file to convert.
 3. Choose the output format.
-4. Click Convert.
+4. Choose the prefered image dimensions/quality
+5. Click Convert.
 
 ## CLI Usage
 
