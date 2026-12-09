@@ -10,27 +10,33 @@ The program supports 3 most common image formats
 - PNG (.png)
 - WEBP (.webp)
 
-## Usage
+## Install
 
-1. Run the program from the terminal with the input image file in the same directory:
+**App (macOS):** download `ImageConverter.zip` from the [Releases](../../releases) page, unzip, and drag to Applications. If macOS blocks it, right-click → Open.
+
+**From source:**
+
+    pip install -r requirements.txt
+    python main.py
+
+Requires Python 3.9+.
+
+## GUI Usage
+
+1. Open the app.
+2. Select the image file to convert.
+3. Choose the output format.
+4. Click Convert.
+
+## CLI Usage
+
+1. Run with the input image file in the same directory:
 
    ./image_convert.py input_image.ext
 
-2. When prompted, type the format to convert to (must be one of the supported formats):
-
-    format
-
-    Note: Conversion is limited to the supported formats listed above.
+2. When prompted, type the target format (JPEG PNG WEBP)
 
 ## Future Implementation
 
-1. A simple GUI mirroring the current functionality.
-
-2. An enhanced GUI for easier interaction:
-
-    - Click instead of typing.
-    - GUI to select the image file to convert.
-
-3. Batch Conversion support
-
-4. Packaging as standalone app
+1. More format support.
+2. Batch Conversion support.

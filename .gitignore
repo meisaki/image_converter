@@ -1,1 +1,6 @@
 billnyeswag.*
+build/
+dist/
+*.spec
+venv/
+.DS_Store

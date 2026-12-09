@@ -10,7 +10,11 @@ from PySide6.QtWidgets import (QApplication, QMainWindow, QHBoxLayout, QFrame,
                                QFileDialog, QMessageBox
                                )
 
-VER = "v" + "0.5.7"
+VER = "v" + "1.0.0"
+
+def resource(p):
+    base = getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__)))
+    return os.path.join(base, p)
 
 class TitleLabel(QLabel):
     """QLabel styled for title/heading"""
@@ -496,9 +500,8 @@ def main():
     window.show()
 
     # loads the qss file for style
-    with open("style.qss", "r") as f:
-        _style = f.read()
-        app.setStyleSheet(_style)
+    with open(resource("style.qss"), "r") as f:
+        app.setStyleSheet(f.read())
 
 
     app.exec()
